@@ -1854,7 +1854,7 @@ spGEMMCountLauncher(
 
 // sorts the rows using cub block sort. also removes the row information and the sorted-bit for pre-sorted rows
 template <typename INDEX_TYPE, typename VALUE_TYPE, uint32_t THREADS, uint32_t entriesPerBlock>
-__global__ void hashSpGEMMSortingKernel(dCSRNoDealloc<VALUE_TYPE> matC, INDEX_TYPE *blockStartRow, uint32_t numberBlocks, bool bitShiftNumRows)
+__global__ void __launch_bounds__(THREADS) hashSpGEMMSortingKernel(dCSRNoDealloc<VALUE_TYPE> matC, INDEX_TYPE *blockStartRow, uint32_t numberBlocks, bool bitShiftNumRows)
 {
 	const uint16_t elementsPerThread = (entriesPerBlock + THREADS - 1) / THREADS;
 	typedef cub::BlockRadixSort<INDEX_TYPE, THREADS, elementsPerThread, VALUE_TYPE> BlockRadixSort;
