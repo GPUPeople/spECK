@@ -548,7 +548,7 @@ __device__ __forceinline__ void directSpGEMMNumericImplementation(
 	INDEX_TYPE resultStartId, INDEX_TYPE resultNnz,
 	const INDEX_TYPE startId, const INDEX_TYPE lastIdExcl, bool setSortedBit)
 {
-	if (lastIdExcl <= startId) // no work for this block
+	if (lastIdExcl <= startId || resultNnz == 0) // no work for this block; the mark below would go to the next row
 		return;
 	
 	// if there is only one column in A, we can just directly copy the already sorted columns from B
@@ -1854,7 +1854,7 @@ spGEMMCountLauncher(
 
 // sorts the rows using cub block sort. also removes the row information and the sorted-bit for pre-sorted rows
 template <typename INDEX_TYPE, typename VALUE_TYPE, uint32_t THREADS, uint32_t entriesPerBlock>
-__global__ void hashSpGEMMSortingKernel(dCSRNoDealloc<VALUE_TYPE> matC, INDEX_TYPE *blockStartRow, uint32_t numberBlocks, bool bitShiftNumRows)
+__global__ void __launch_bounds__(THREADS) hashSpGEMMSortingKernel(dCSRNoDealloc<VALUE_TYPE> matC, INDEX_TYPE *blockStartRow, uint32_t numberBlocks, bool bitShiftNumRows)
 {
 	const uint16_t elementsPerThread = (entriesPerBlock + THREADS - 1) / THREADS;
 	typedef cub::BlockRadixSort<INDEX_TYPE, THREADS, elementsPerThread, VALUE_TYPE> BlockRadixSort;
@@ -1879,6 +1879,9 @@ __global__ void hashSpGEMMSortingKernel(dCSRNoDealloc<VALUE_TYPE> matC, INDEX_TY
 	const INDEX_TYPE lastIdExcl = lastRowExcl < matC.rows ? matC.row_offsets[lastRowExcl] : matC.nnz;
 
 	INDEX_TYPE nnz = lastIdExcl - startId;
+
+	if (nnz == 0) // startId is in the next row, or after the end of the matrix
+		return;
 
 	if (__syncthreads_or(isRowSorted(matC.col_ids[startId])))
 	{
