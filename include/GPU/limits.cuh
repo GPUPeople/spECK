@@ -4,6 +4,10 @@
 #include <cstdint>
 #include <npp.h>
 
+// the functors cub::Min and cub::Max, which CUDA 13 does not have any more
+struct spECK_Min { template <typename T> __host__ __device__ T operator()(const T& a, const T& b) const { return b < a ? b : a; } };
+struct spECK_Max { template <typename T> __host__ __device__ T operator()(const T& a, const T& b) const { return a < b ? b : a; } };
+
 namespace spECK {
 
 template<typename _Tp>

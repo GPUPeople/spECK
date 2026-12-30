@@ -483,7 +483,7 @@ __global__ void getLongestRowA(const INDEX_TYPE* __restrict__ rowOffsets, INDEX_
 		}
 	}
 
-	INDEX_TYPE longestRowBlock = BlockReduce(temp_storage).Reduce(rowLength, cub::Max());
+	INDEX_TYPE longestRowBlock = BlockReduce(temp_storage).Reduce(rowLength, spECK_Max());
 
 	if (threadIdx.x == 0)
 		atomicMax(longestRow, longestRowBlock);

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cub/cub.cuh>
-#include <cub/iterator/transform_input_iterator.cuh>
 
 #include <thrust/device_ptr.h>
 
@@ -601,7 +600,7 @@ __device__ __forceinline__ void updateMinValue(T &sv, T(&values)[N], int num = N
 		if (i < num)
 			v = min(v, values[i]);
 
-	T res = cub::WarpReduce< T >(nosmem).Reduce(v, cub::Min());
+	T res = cub::WarpReduce< T >(nosmem).Reduce(v, spECK_Min());
 	if (laneid() == 0)
 		atomicMin(&sv, res);
 }
@@ -610,7 +609,7 @@ template<class T>
 __device__ __forceinline__ void updateMinValue(T &sv, T v)
 {
 	typename cub::WarpReduce< T >::TempStorage nosmem;
-	T res = cub::WarpReduce< T >(nosmem).Reduce(v, cub::Min());
+	T res = cub::WarpReduce< T >(nosmem).Reduce(v, spECK_Min());
 	if (laneid() == 0)
 		atomicMin(&sv, res);
 }
@@ -620,7 +619,7 @@ __device__ __forceinline__ void updateMaxValue(T &sv, T v)
 {
 	typename cub::WarpReduce< T >::TempStorage nosmem;
 
-	T res = cub::WarpReduce< T >(nosmem).Reduce(v, cub::Max());
+	T res = cub::WarpReduce< T >(nosmem).Reduce(v, spECK_Max());
 	if (laneid() == 0)
 		atomicMax(&sv, res);
 }
@@ -635,7 +634,7 @@ __device__ __forceinline__ void updateMaxValue(T &sv, T(&values)[N], int num = N
 		if (i < num)
 			v = max(v, values[i]);
 
-	T res = cub::WarpReduce< T >(nosmem).Reduce(v, cub::Max());
+	T res = cub::WarpReduce< T >(nosmem).Reduce(v, spECK_Max());
 	if (laneid() == 0)
 		atomicMax(&sv, res);
 }
